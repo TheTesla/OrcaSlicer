@@ -726,6 +726,9 @@ endif ()
 # Lets CGAL algorithms given CGAL::Parallel_if_available_tag run on TBB.
 target_compile_definitions(libslic3r_cgal PRIVATE CGAL_LINKED_WITH_TBB)
 target_link_libraries(libslic3r_cgal PRIVATE ${_cgal_tgt} admesh libigl mcut boost_libs TBB::tbb)
+# MeshBoolean.cpp uses AABBMesh from libslic3r, so the two static libraries need each other.
+# Declare it, or linkers that read archives in order (GNU ld) miss the symbols.
+target_link_libraries(libslic3r_cgal INTERFACE $<LINK_ONLY:libslic3r>)
 
 if (MSVC AND "${CMAKE_SIZEOF_VOID_P}" STREQUAL "4") # 32 bit MSVC workaround
     target_compile_definitions(libslic3r_cgal PRIVATE CGAL_DO_NOT_USE_MPZF)
